@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DARZI.AI | High-end shoots from raw photos. In seconds.</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- GSAP for Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            black: '#050505',
+                            dark: '#121212',
+                            gray: '#2A2A2A',
+                            white: '#EAEAEA',
+                            blue: '#2563EB', // Electric Blue Accent
+                            muted: '#888888'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #050505;
+            color: #EAEAEA;
+            overflow-x: hidden;
+        }
+
+        /* Custom Cursor for Slider */
+        .cursor-drag {
+            cursor: col-resize;
+        }
+
+        /* Hide scrollbar for clean look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050505;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+
+        /* Noise Texture Overlay */
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Before/After Slider Styles */
+        .ba-slider-container {
+            position: relative;
+            width: 100%;
+            height: 600px;
+            overflow: hidden;
+            border-radius: 4px;
+        }
+        .ba-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+        }
+        .ba-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 50%; /* Initial split */
+            height: 100%;
+            overflow: hidden;
+            border-right: 2px solid #2563EB;
+            background-color: #050505; /* Fallback */
+        }
+        .ba-handle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 40px;
+            background: #2563EB;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px rgba(37, 99, 235, 0.5);
+            z-index: 10;
+            cursor: col-resize;
+        }
+        
+        /* Utility Grid Hover Effect */
+        .feature-card {
+            transition: all 0.3s ease;
+            border: 1px solid #2A2A2A;
+        }
+        .feature-card:hover {
+            border-color: #2563EB;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px -10px rgba(37, 99, 235, 0.2);
+        }
+
+        /* Text Scramble Effect Class */
+        .scramble-text {
+            font-family: 'Inter', monospace;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-brand-blue selection:text-white">
+
+    <div class="noise-overlay"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-40 top-0 left-0 px-6 py-6 flex justify-between items-center mix-blend-difference">
+        <div class="text-2xl font-serif font-bold tracking-tighter text-white">
+            DARZI<span class="text-brand-blue">.</span>AI
+        </div>
+        <button onclick="document.getElementById('waitlist').scrollIntoView()" class="hidden md:block px-6 py-2 border border-white/20 text-sm font-medium hover:bg-white hover:text-black transition-colors duration-300">
+            Join Waitlist
+        </button>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex flex-col justify-center px-6 md:px-12 pt-20">
+        <div class="max-w-7xl mx-auto w-full grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+            
+            <!-- Text Content -->
+            <div class="space-y-8 z-10">
+                <div class="inline-block px-3 py-1 border border-brand-blue/30 rounded-full bg-brand-blue/10 backdrop-blur-sm">
+                    <span class="text-brand-blue text-xs font-semibold tracking-widest uppercase">GenAI for Fashion</span>
+                </div>
+                
+                <h1 class="text-5xl md:text-7xl font-sans font-bold leading-tight tracking-tight text-brand-white">
+                    Professional shoots.<br>
+                    <span class="text-brand-muted">Zero models.</span><br>
+                    <span class="text-brand-muted">Zero studios.</span>
+                </h1>
+                
+                <p class="text-lg md:text-xl text-brand-muted max-w-lg leading-relaxed">
+                    Turn any phone-clicked photo of a garment into a high-end catalog render. Delivered via WhatsApp in under 60 seconds.
+                </p>
+                
+                <div class="flex flex-col sm:flex-row gap-4 pt-4">
+                    <button onclick="document.getElementById('waitlist').scrollIntoView()" class="px-8 py-4 bg-brand-blue text-white font-semibold hover:bg-blue-600 transition-all shadow-[0_0_20px_rgba(37,99,235,0.4)] hover:shadow-[0_0_30px_rgba(37,99,235,0.6)]">
+                        Get Early Access
+                    </button>
+                    <button onclick="document.getElementById('process').scrollIntoView()" class="px-8 py-4 border border-brand-gray text-brand-white font-medium hover:border-brand-white transition-all">
+                        See How It Works
+                    </button>
+                </div>
+            </div>
+
+            <!-- Visual Anchor (Abstract/Phone Representation) -->
+            <div class="relative hidden md:block h-[600px] w-full">
+                <!-- Abstract shapes representing raw input vs output -->
+                <div class="absolute top-10 right-10 w-64 h-80 bg-brand-gray/20 rounded-sm backdrop-blur-sm border border-white/5 p-4 rotate-3 hover:rotate-0 transition-transform duration-500">
+                    <div class="w-full h-full bg-cover bg-center opacity-60 grayscale" style="background-image: url('https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?q=80&w=1000&auto=format&fit=crop');"></div>
+                    <div class="absolute bottom-4 left-4 bg-black/80 px-2 py-1 text-xs font-mono text-brand-blue">RAW_INPUT.jpg</div>
+                </div>
+                
+                <div class="absolute top-32 left-10 w-64 h-80 bg-brand-dark rounded-sm border border-brand-blue/30 p-1 -rotate-2 hover:rotate-0 transition-transform duration-500 shadow-2xl z-10">
+                    <div class="w-full h-full bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=1000&auto=format&fit=crop');"></div>
+                    <div class="absolute bottom-4 right-4 bg-brand-blue px-2 py-1 text-xs font-mono text-white shadow-lg">RENDER_01.png</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 flex flex-col items-center gap-2 opacity-50">
+            <span class="text-[10px] uppercase tracking-widest">Scroll</span>
+            <div class="w-[1px] h-12 bg-gradient-to-b from-brand-white to-transparent"></div>
+        </div>
+    </section>
+
+    <!-- The Moat: Before/After Section -->
+    <section class="py-24 px-6 bg-brand-dark relative overflow-hidden">
+        <div class="max-w-6xl mx-auto">
+            <div class="mb-12 flex justify-between items-end">
+                <div>
+                    <h2 class="text-3xl md:text-4xl font-bold mb-2">The Difference</h2>
+                    <p class="text-brand-muted">Raw sample vs. Catalog ready. No studio required.</p>
+                </div>
+                <div class="hidden md:flex gap-2">
+                    <span class="w-3 h-3 rounded-full bg-brand-gray"></span>
+                    <span class="w-3 h-3 rounded-full bg-brand-blue"></span>
+                </div>
+            </div>
+
+            <!-- Interactive Slider Component -->
+            <div class="ba-slider-container shadow-2xl" id="comparison">
+                <!-- Background Image (The "After" / Result) -->
+                <div class="ba-image" style="background-image: url('https://images.unsplash.com/photo-1539109136881-3be0616acf4b?q=80&w=2000&auto=format&fit=crop');">
+                    <div class="absolute bottom-6 right-6 bg-black/60 backdrop-blur px-4 py-2 border-l-2 border-brand-blue">
+                        <p class="text-xs text-brand-muted uppercase tracking-wider">Output</p>
+                        <p class="text-sm font-semibold text-white">AI Rendered Catalog</p>
+                    </div>
+                </div>
+
+                <!-- Foreground Image (The "Before" / Raw) -->
+                <div class="ba-overlay" id="overlay">
+                    <div class="ba-image" style="background-image: url('https://images.unsplash.com/photo-1596755094514-f87e34085b2c?q=80&w=2000&auto=format&fit=crop'); width: 100%; height: 100%;">
+                        <!-- We need to counter-scale the inner image if the container moves, but for simple width masking this works if images are same aspect ratio/dims -->
+                    </div>
+                    <div class="absolute bottom-6 left-6 bg-black/60 backdrop-blur px-4 py-2 border-l-2 border-brand-gray">
+                        <p class="text-xs text-brand-muted uppercase tracking-wider">Input</p>
+                        <p class="text-sm font-semibold text-white">Phone Photo (Hanger)</p>
+                    </div>
+                </div>
+
+                <!-- Handle -->
+                <div class="ba-handle" id="handle">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </div>
+            </div>
+            
+            <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6 text-sm text-brand-muted border-t border-brand-gray pt-8">
+                <div class="flex items-start gap-3">
+                    <span class="text-brand-blue font-bold">01.</span>
+                    <p>Upload via WhatsApp. No app installation.</p>
+                </div>
+                <div class="flex items-start gap-3">
+                    <span class="text-brand-blue font-bold">02.</span>
+                    <p>AI preserves fabric texture and drape physics.</p>
+                </div>
+                <div class="flex items-start gap-3">
+                    <span class="text-brand-blue font-bold">03.</span>
+                    <p>Receive high-res assets in under 60s.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How it Works -->
+    <section id="process" class="py-24 px-6 bg-brand-black">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-3xl md:text-5xl font-bold mb-16 text-center">How It Works</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
+                <!-- Connecting Line (Desktop) -->
+                <div class="hidden md:block absolute top-12 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-brand-gray to-transparent"></div>
+
+                <!-- Step 1 -->
+                <div class="relative p-8 bg-brand-dark border border-brand-gray hover:border-brand-blue transition-colors group">
+                    <div class="absolute -top-6 left-8 w-12 h-12 bg-brand-black border border-brand-blue text-brand-blue flex items-center justify-center font-bold text-xl rounded-full group-hover:bg-brand-blue group-hover:text-white transition-colors">1</div>
+                    <div class="mt-6">
+                        <h3 class="text-xl font-bold mb-4 text-white">Input</h3>
+                        <p class="text-brand-muted leading-relaxed">
+                            Snap a photo of your sample. Flat lay, hanger, or mannequin. No lighting setup. No prep.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="relative p-8 bg-brand-dark border border-brand-gray hover:border-brand-blue transition-colors group">
+                    <div class="absolute -top-6 left-8 w-12 h-12 bg-brand-black border border-brand-blue text-brand-blue flex items-center justify-center font-bold text-xl rounded-full group-hover:bg-brand-blue group-hover:text-white transition-colors">2</div>
+                    <div class="mt-6">
+                        <h3 class="text-xl font-bold mb-4 text-white">Process</h3>
+                        <p class="text-brand-muted leading-relaxed">
+                            Our engine drapes the garment, preserves the original fabric texture, and matches it to a model's physique.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="relative p-8 bg-brand-dark border border-brand-gray hover:border-brand-blue transition-colors group">
+                    <div class="absolute -top-6 left-8 w-12 h-12 bg-brand-black border border-brand-blue text-brand-blue flex items-center justify-center font-bold text-xl rounded-full group-hover:bg-brand-blue group-hover:text-white transition-colors">3</div>
+                    <div class="mt-6">
+                        <h3 class="text-xl font-bold mb-4 text-white">Output</h3>
+                        <p class="text-brand-muted leading-relaxed">
+                            Receive 5+ high-res catalog images instantly on WhatsApp. Ready to publish.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Utility Grid (Features) -->
+    <section class="py-24 px-6 bg-brand-dark">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold">The Utility List</h2>
+                <p class="text-brand-muted mt-4 md:mt-0">Built for traders. Built for scale.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Feature 1 -->
+                <div class="feature-card p-6 bg-brand-black rounded-sm">
+                    <div class="w-10 h-10 bg-brand-blue/10 text-brand-blue flex items-center justify-center mb-4">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">Virtual Try-on</h3>
+                    <p class="text-sm text-brand-muted">Swap models and locations instantly. One garment, infinite contexts.</p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="feature-card p-6 bg-brand-black rounded-sm">
+                    <div class="w-10 h-10 bg-brand-blue/10 text-brand-blue flex items-center justify-center mb-4">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">Bulk Cataloging</h3>
+                    <p class="text-sm text-brand-muted">Process 30+ images in one go. Batch operations for large inventory drops.</p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="feature-card p-6 bg-brand-black rounded-sm">
+                    <div class="w-10 h-10 bg-brand-blue/10 text-brand-blue flex items-center justify-center mb-4">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">Fabric Visualization</h3>
+                    <p class="text-sm text-brand-muted">See how raw textiles look as finished garments before cutting.</p>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="feature-card p-6 bg-brand-black rounded-sm">
+                    <div class="w-10 h-10 bg-brand-blue/10 text-brand-blue flex items-center justify-center mb-4">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">Cost Killer</h3>
+                    <p class="text-sm text-brand-muted">90% cheaper than a traditional shoot day. No rentals, no crew, no logistics.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section id="waitlist" class="py-32 px-6 bg-brand-black relative overflow-hidden">
+        <!-- Background Glow -->
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-brand-blue/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <div class="max-w-3xl mx-auto text-center relative z-10">
+            <h2 class="text-4xl md:text-6xl font-bold mb-6 tracking-tight">Stop waiting for shoot days.</h2>
+            <p class="text-xl text-brand-muted mb-10">Join the waitlist. Get early access to the tool that turns your WhatsApp into a production studio.</p>
+            
+            <form class="flex flex-col sm:flex-row gap-4 max-w-md mx-auto mb-8" onsubmit="event.preventDefault(); alert('Thanks for joining. We will contact you shortly.');">
+                <input type="email" placeholder="Enter your email" class="flex-1 px-6 py-4 bg-brand-dark border border-brand-gray text-white focus:outline-none focus:border-brand-blue transition-colors" required>
+                <button type="submit" class="px-8 py-4 bg-brand-blue text-white font-bold hover:bg-blue-600 transition-colors shadow-[0_0_20px_rgba(37,99,235,0.4)]">
+                    Join Waitlist
+                </button>
+            </form>
+            
+            <div class="flex items-center justify-center gap-2 text-xs text-brand-muted font-mono">
+                <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                <span>Currently serving limited beta users</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-brand-gray bg-brand-black py-12 px-6">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="text-2xl font-serif font-bold tracking-tighter text-white">
+                DARZI<span class="text-brand-blue">.</span>AI
+            </div>
+            <div class="text-sm text-brand-muted">
+                 Darzi.AI. All rights reserved.
+            </div>
+            <div class="flex gap-6 text-sm text-brand-muted">
+                <a href="#" class="hover:text-white transition-colors">Privacy</a>
+                <a href="#" class="hover:text-white transition-colors">Terms</a>
+                <a href="#" class="hover:text-white transition-colors">Contact</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // GSAP Animations
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Animate Hero Text
+        gsap.from("h1", {
+            y: 50,
+            opacity: 0,
+            duration: 1.2,
+            ease: "power3.out",
+            delay: 0.2
+        });
+        
+        gsap.from("p", {
+            y: 30,
+            opacity: 0,
+            duration: 1,
+            ease: "power3.out",
+            delay: 0.4
+        });
+
+        // Animate Steps
+        gsap.utils.toArray('.group').forEach((step, i) => {
+            gsap.from(step, {
+                scrollTrigger: {
+                    trigger: step,
+                    start: "top 85%",
+                },
+                y: 50,
+                opacity: 0,
+                duration: 0.8,
+                delay: i * 0.2,
+                ease: "power3.out"
+            });
+        });
+
+        // Animate Feature Cards
+        gsap.utils.toArray('.feature-card').forEach((card, i) => {
+            gsap.from(card, {
+                scrollTrigger: {
+                    trigger: card,
+                    start: "top 90%",
+                },
+                y: 30,
+                opacity: 0,
+                duration: 0.6,
+                delay: i * 0.1,
+                ease: "power2.out"
+            });
+        });
+
+        // Before/After Slider Logic
+        const container = document.getElementById('comparison');
+        const overlay = document.getElementById('overlay');
+        const handle = document.getElementById('handle');
+        let isDragging = false;
+
+        const updateSlider = (x) => {
+            const rect = container.getBoundingClientRect();
+            let percentage = ((x - rect.left) / rect.width) * 100;
+            
+            // Clamp percentage
+            percentage = Math.max(0, Math.min(100, percentage));
+            
+            overlay.style.width = `${percentage}%`;
+            handle.style.left = `${percentage}%`;
+        };
+
+        // Mouse Events
+        handle.addEventListener('mousedown', () => isDragging = true);
+        window.addEventListener('mouseup', () => isDragging = false);
+        window.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            updateSlider(e.clientX);
+        });
+
+        // Touch Events
+        handle.addEventListener('touchstart', () => isDragging = true);
+        window.addEventListener('touchend', () => isDragging = false);
+        window.addEventListener('touchmove', (e) => {
+            if (!isDragging) return;
+            updateSlider(e.touches[0].clientX);
+        });
+
+        // Click on container to jump
+        container.addEventListener('click', (e) => {
+            updateSlider(e.clientX);
+        });
+        
+        // Initial set
+        updateSlider(container.getBoundingClientRect().left + (container.getBoundingClientRect().width / 2));
+
+    </script>
+</body>
+</html>
